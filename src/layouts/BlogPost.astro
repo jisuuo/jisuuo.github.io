@@ -105,7 +105,49 @@ const related = topic
 	}
 </BaseLayout>
 
+<script>
+	const diagrams = Array.from(document.querySelectorAll<HTMLElement>('.prose pre > code.language-mermaid'))
+		.map((code) => {
+			const container = document.createElement('div');
+			container.className = 'mermaid';
+			const source = code.textContent ?? '';
+			code.parentElement?.replaceWith(container);
+			return { container, source };
+		});
+
+	if (diagrams.length > 0) {
+		const { default: mermaid } = await import('mermaid');
+		const render = async () => {
+			mermaid.initialize({
+				startOnLoad: false,
+				securityLevel: 'loose',
+				theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'default',
+			});
+			for (const { container, source } of diagrams) {
+				container.removeAttribute('data-processed');
+				container.textContent = source;
+			}
+			await mermaid.run({ nodes: diagrams.map(({ container }) => container) });
+		};
+
+		void render();
+		new MutationObserver(() => void render()).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-theme'],
+		});
+	}
+</script>
+
 <style>
+	:global(.prose .mermaid) {
+		overflow-x: auto;
+		margin: 1.5rem 0;
+		text-align: center;
+	}
+	:global(.prose .mermaid svg) {
+		max-width: 100%;
+		height: auto;
+	}
 	.post-header {
 		margin-bottom: 2rem;
 	}

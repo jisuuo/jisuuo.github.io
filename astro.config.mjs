@@ -9,6 +9,7 @@ export default defineConfig({
 	site: 'https://jissuo.com',
 	integrations: [mdx(), sitemap()],
 	markdown: {
+		syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
 		shikiConfig: {
 			themes: { light: 'github-light', dark: 'github-dark' },
 		},
