@@ -14,19 +14,26 @@ const { activeTopic, activeSeries } = Astro.props;
 const posts = await getPosts();
 const refs = posts.map((p) => p.data);
 const series = [...groupBy(posts, 'series')];
+const countOf = (slug: string) => posts.filter((p) => isInTopic(p.data.topic, slug)).length;
+const projectPosts = posts.filter((p) => p.data.topic?.startsWith('projects/') || (p.data.series && !p.data.topic));
+const projectSeries = series.filter(([, ps]) => ps.some((p) => p.data.topic?.startsWith('projects/') || !p.data.topic));
+const visibleGroups = TOPIC_GROUPS.filter((group) =>
+	group.id === 'projects' ? projectPosts.length > 0 : group.topics.some((topic) => countOf(topic.slug) > 0),
+);
 
 // 현재 주제의 경로(그룹 + 상위 주제들)만 펼친다. 아무 것도 활성이 아니면 CS를 펼친다.
-const trail = activeTopic ? topicTrail(TOPIC_GROUPS, activeTopic) : undefined;
+const seriesTopic = activeSeries ? posts.find((p) => p.data.series === activeSeries)?.data.topic : undefined;
+const currentTopic = activeTopic ?? seriesTopic;
+const trail = currentTopic ? topicTrail(TOPIC_GROUPS, currentTopic) : undefined;
 const openGroup = trail?.group.id ?? (activeSeries ? 'projects' : 'cs');
 const openSlugs = new Set(trail?.path.map((t) => t.slug));
 
-const countOf = (slug: string) => posts.filter((p) => isInTopic(p.data.topic, slug)).length;
 const topicLabel = (topic: Topic) => {
 	const { done, total } = progressOf([topic], refs);
 	return total ? `${done}/${total}` : String(countOf(topic.slug));
 };
 const groupStats = (group: TopicGroup) => {
-	if (group.id === 'projects') return { label: String(series.reduce((n, [, ps]) => n + ps.length, 0)), progress: undefined };
+	if (group.id === 'projects') return { label: String(projectPosts.length), progress: undefined };
 	const progress = progressOf(group.topics, refs);
 	const count = group.topics.reduce((n, t) => n + countOf(t.slug), 0);
 	return progress.total ? { label: `${progress.done}/${progress.total}`, progress } : { label: String(count), progress: undefined };
@@ -45,7 +52,7 @@ const groupStats = (group: TopicGroup) => {
 	<nav class="tree" aria-label="분류">
 		<a class="row all" href="/blog/"><span>전체 글</span><span class="count">{posts.length}</span></a>
 		{
-			TOPIC_GROUPS.map((group) => {
+			visibleGroups.map((group) => {
 				const { label, progress } = groupStats(group);
 				return (
 					<details open={group.id === openGroup}>
@@ -77,7 +84,7 @@ const groupStats = (group: TopicGroup) => {
 												)}
 											</li>
 										)),
-										...series.filter(([name]) => !group.topics.some((topic) => topic.name === name)).map(([name, ps]) => (
+										...projectSeries.filter(([name]) => !group.topics.some((topic) => topic.name === name)).map(([name, ps]) => (
 										<li>
 											<a class:list={['row', { active: name === activeSeries }]} href={`/series/${slugify(name)}/`}>
 												<span>{name}</span>
@@ -86,7 +93,7 @@ const groupStats = (group: TopicGroup) => {
 										</li>
 										)),
 									]
-								: group.topics.map((topic) => (
+								: group.topics.filter((topic) => countOf(topic.slug) > 0).map((topic) => (
 										<li>
 											<a
 												class:list={['row', { active: topic.slug === activeTopic, empty: countOf(topic.slug) === 0 }]}
