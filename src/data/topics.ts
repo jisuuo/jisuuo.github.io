@@ -89,7 +89,16 @@ export const TOPIC_GROUPS: TopicGroup[] = [
 			{
 				slug: 'projects/nexora',
 				name: 'Nexora',
-				children: [{ slug: 'projects/nexora/architecture', name: 'Architecture' }],
+				children: [
+					{ slug: 'projects/nexora/architecture', name: 'Architecture' },
+					{
+						slug: 'projects/nexora/computer-science',
+						name: 'Computer Science',
+						children: [
+							{ slug: 'projects/nexora/computer-science/database', name: 'Database' },
+						],
+					},
+				],
 			},
 		],
 	},
