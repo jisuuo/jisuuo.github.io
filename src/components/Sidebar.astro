@@ -56,14 +56,36 @@ const groupStats = (group: TopicGroup) => {
 						{progress && <ProgressBar {...progress} />}
 						<ul>
 							{group.id === 'projects'
-								? series.map(([name, ps]) => (
+								? [
+										...group.topics.map((topic) => (
+											<li>
+												<a class:list={['row', { active: topic.slug === activeTopic }]} href={`/topics/${topic.slug}/`}>
+													<span>{topic.name}</span>
+													<span class="count">{countOf(topic.slug)}</span>
+												</a>
+												{topic.children && (
+													<ul>
+														{topic.children.map((child) => (
+															<li>
+																<a class:list={['row', 'sub', { active: child.slug === activeTopic }]} href={`/topics/${child.slug}/`}>
+																	<span>{child.name}</span>
+																	<span class="count">{countOf(child.slug)}</span>
+																</a>
+															</li>
+														))}
+													</ul>
+												)}
+											</li>
+										)),
+										...series.filter(([name]) => !group.topics.some((topic) => topic.name === name)).map(([name, ps]) => (
 										<li>
 											<a class:list={['row', { active: name === activeSeries }]} href={`/series/${slugify(name)}/`}>
 												<span>{name}</span>
 												<span class="count">{ps.length}</span>
 											</a>
 										</li>
-									))
+										)),
+									]
 								: group.topics.map((topic) => (
 										<li>
 											<a

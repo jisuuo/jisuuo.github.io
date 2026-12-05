@@ -82,7 +82,16 @@ export const TOPIC_GROUPS: TopicGroup[] = [
 			},
 		],
 	},
-	// 프로젝트 그룹의 항목은 글의 series 값에서 자동으로 만든다.
-	{ id: 'projects', name: '프로젝트', topics: [] },
+	{
+		id: 'projects',
+		name: '프로젝트',
+		topics: [
+			{
+				slug: 'projects/nexora',
+				name: 'Nexora',
+				children: [{ slug: 'projects/nexora/architecture', name: 'Architecture' }],
+			},
+		],
+	},
 	{ id: 'retro', name: '회고', topics: [{ slug: 'retro', name: '회고' }] },
 ];
