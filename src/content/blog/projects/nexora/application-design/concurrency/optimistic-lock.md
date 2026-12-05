@@ -2,10 +2,10 @@
 title: '트랜잭션을 적용했는데 왜 낙관적 락이 필요했을까?'
 description: '트랜잭션을 적용했는데 왜 낙관적 락이 필요했을까?'
 pubDate: 2026-12-05
-tags: ['architecture', 'nexora', 'optimistic-lock', 'postgresql']
+tags: ['application-design', 'concurrency', 'nexora', 'optimistic-lock', 'postgresql']
 series: 'Nexora'
 seriesOrder: 2
-topic: 'projects/nexora/architecture'
+topic: 'projects/nexora/application-design/concurrency'
 ---
 
 # 트랜잭션을 적용했는데 왜 낙관적 락이 필요했을까?
