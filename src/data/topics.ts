@@ -50,7 +50,6 @@ export const TOPIC_GROUPS: TopicGroup[] = [
 					'커넥션 풀',
 				],
 			},
-			{ slug: 'cs/observability', name: 'Observability' },
 			{
 				slug: 'cs/data-structure',
 				name: '자료구조',

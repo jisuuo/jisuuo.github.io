@@ -4,7 +4,6 @@ description: 'Spring Boot 로그가 Logback, Vector, Loki, Prometheus, OpenTelem
 pubDate: 2026-11-04
 tags: ['observability', 'spring', 'logging', 'opentelemetry', 'grafana']
 series: 'Observability'
-topic: 'cs/observability'
 seriesOrder: 1
 ---
 
