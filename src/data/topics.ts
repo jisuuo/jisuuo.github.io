@@ -89,6 +89,7 @@ export const TOPIC_GROUPS: TopicGroup[] = [
 		topics: [
 			{ slug: 'engineering/infrastructure', name: 'Infrastructure' },
 			{ slug: 'engineering/backend-api', name: 'Backend & API' },
+			{ slug: 'engineering/devops', name: 'DevOps' },
 		],
 	},
 	{
