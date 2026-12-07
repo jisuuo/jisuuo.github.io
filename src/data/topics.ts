@@ -119,11 +119,6 @@ export const TOPIC_GROUPS: TopicGroup[] = [
 				name: '학습 로드맵',
 				children: [
 					{ slug: 'ai/architecture', name: 'Architecture' },
-					{ slug: 'ai/memory', name: 'Memory' },
-					{ slug: 'ai/retrieval', name: 'Retrieval' },
-					{ slug: 'ai/pipeline', name: 'Pipeline' },
-					{ slug: 'ai/security', name: 'Security' },
-					{ slug: 'ai/evaluation', name: 'Evaluation' },
 				],
 			},
 		],
