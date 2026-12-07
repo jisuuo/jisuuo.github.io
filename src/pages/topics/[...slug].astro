@@ -1,11 +1,10 @@
 ---
 import PostList from '../../components/PostList.astro';
-import ProgressBar from '../../components/ProgressBar.astro';
 import TopicChecklist from '../../components/TopicChecklist.astro';
 import { TOPIC_GROUPS } from '../../data/topics';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPosts } from '../../utils/posts';
-import { flattenTopics, isInTopic, progressOf, topicTrail, type Topic } from '../../utils/topic-tree';
+import { flattenTopics, isInTopic, topicTrail, type Topic } from '../../utils/topic-tree';
 
 export async function getStaticPaths() {
 	return TOPIC_GROUPS.flatMap((group) =>
@@ -16,21 +15,12 @@ export async function getStaticPaths() {
 const { topic } = Astro.props as { topic: Topic };
 const { group, path } = topicTrail(TOPIC_GROUPS, topic.slug)!;
 const posts = (await getPosts()).filter((p) => isInTopic(p.data.topic, topic.slug));
-const progress = progressOf([topic], posts.map((p) => p.data));
 const crumbs = [group.name, ...path.slice(0, -1).map((t) => t.name)];
 ---
 
 <BaseLayout title={topic.name} description={`${crumbs.join(' › ')} › ${topic.name} 학습 기록`} activeTopic={topic.slug}>
 	{crumbs[crumbs.length - 1] !== topic.name && <p class="muted crumb">{crumbs.join(' › ')}</p>}
 	<h1>{topic.name}</h1>
-	{
-		progress.total > 0 && (
-			<div class="progress-row">
-				<span class="muted">{progress.done} / {progress.total} 정리함</span>
-				<ProgressBar {...progress} />
-			</div>
-		)
-	}
 	{topic.plan && <TopicChecklist topic={topic} posts={posts} />}
 	{
 		topic.children && (
@@ -57,13 +47,6 @@ const crumbs = [group.name, ...path.slice(0, -1).map((t) => t.name)];
 	}
 	h1 {
 		margin-bottom: 0.5rem;
-	}
-	.progress-row {
-		display: grid;
-		gap: 0.35rem;
-		max-width: 320px;
-		font-family: var(--font-mono);
-		font-size: 0.85rem;
 	}
 	.count {
 		font-family: var(--font-mono);
