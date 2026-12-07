@@ -157,16 +157,18 @@ flowchart LR
 
 기존 VPC, ALB, 보안 그룹, HTTPS 인증서를 재사용하고 개발 환경에 필요한 설정만 추가했다.
 
+**연결 설정**
+
 ```mermaid
-flowchart TB
-  subgraph SETUP["① 연결 설정"]
-    direction LR
-    A["VPC·ALB 확인"] --> B["대상 그룹 생성"] --> C["리스너 규칙 추가"]
-  end
-  subgraph CHECK["② 검증과 도메인"]
-    direction LR
-    D["Health Check·보안 그룹"] --> E["HTTPS 인증서"] --> F["Route 53 등록"]
-  end
+flowchart LR
+  A["VPC·ALB 확인"] --> B["대상 그룹 생성"] --> C["리스너 규칙 추가"]
+```
+
+**검증과 도메인**
+
+```mermaid
+flowchart LR
+  D["Health Check·보안 그룹"] --> E["HTTPS 인증서"] --> F["Route 53 등록"]
 ```
 
 ### 6-1. VPC 및 로드밸런서 확인
@@ -176,8 +178,9 @@ VPC는 AWS에서 사용하는 논리적으로 분리된 가상 네트워크 공�
 로드밸런서를 생성할 때 VPC를 선택하는 것은 어떤 요청을 받을지 결정하는 것이 아니라, 로드밸런서를 어느 네트워크에 배치할지 결정하는 것이다.
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph VPC["VPC"]
+    direction LR
     A["ALB"]
     B["Docker Server"]
     C["Web Server"]
@@ -401,37 +404,45 @@ Nginx의 upstream 설정 등을 통해 여러 백엔드에 요청을 분산할 �
 
 ## 8. 최종 요청 흐름
 
+**외부 접속**
+
 ```mermaid
-flowchart TB
-  subgraph ENTRY["① 외부 접속"]
-    direction LR
-    A["브라우저"] --> B["DNS / Route 53"] --> C["ALB :443"] --> D["EC2 :3011"]
-  end
-  subgraph SERVICE["② 서비스 내부"]
-    direction LR
-    E["Nginx :80"] -->|"화면"| F["React 정적 파일"]
-    E -->|"/auth/, /graphql"| G["NestJS :3000"] --> H["개발 Oracle DB"]
-  end
+flowchart LR
+  A["브라우저"] --> B["DNS / Route 53"] --> C["ALB :443"] --> D["EC2 :3011"]
+```
+
+**서비스 내부**
+
+```mermaid
+flowchart LR
+  E["Nginx :80"] -->|"화면"| F["React 정적 파일"]
+  E -->|"API"| G["NestJS :3000"] --> H["개발 Oracle DB"]
 ```
 
 ### 요청 시퀀스 다이어그램
 
 화면 요청과 API 요청을 시간 순서로 펼치면 다음과 같다.
 
+#### 도메인 조회
+
 ```mermaid
-flowchart TB
-  subgraph DNS["① 도메인 조회"]
-    direction LR
-    A["브라우저"] --> B["DNS Resolver"] --> C["Route 53 A Alias"] --> D["ALB 주소 반환"]
-  end
-  subgraph PAGE["② 화면 요청"]
-    direction LR
-    E["브라우저 GET /"] --> F["ALB :443"] --> G["Nginx :80"] --> H["React 정적 파일"]
-  end
-  subgraph API["③ API 요청"]
-    direction LR
-    J["브라우저 /graphql"] --> K["ALB :443"] --> M["Nginx :80"] --> N["NestJS :3000"] --> O["Oracle DB"]
-  end
+flowchart LR
+  A["브라우저"] --> B["DNS Resolver"] --> C["Route 53 A Alias"]
+  C -->|"ALB 주소 반환"| A
+```
+
+#### 화면 요청
+
+```mermaid
+flowchart LR
+  D["브라우저 GET /"] --> E["ALB :443"] --> F["Nginx :80"] --> G["React 정적 파일"]
+```
+
+#### API 요청
+
+```mermaid
+flowchart LR
+  H["브라우저 /graphql"] --> I["ALB :443"] --> J["Nginx :80"] --> K["NestJS :3000"] --> L["Oracle DB"]
 ```
 
 DNS 조회와 실제 HTTP 요청은 별개의 과정이다.
