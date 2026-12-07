@@ -2,8 +2,8 @@
 title: 'API 계약과 실제 구현의 차이'
 description: 'RFC가 상태 코드의 의미를 정의한다면 API 계약은 그 코드를 언제 쓸지 정한다. 사용자 조회 API로 계약과 Spring 구현 사이의 간극을 메우는 방법을 살펴봤다.'
 pubDate: 2026-11-04
-tags: ['network', 'http', 'api', 'spring']
-topic: 'cs/network'
+tags: ['http', 'api', 'spring']
+topic: 'engineering/backend-api'
 ---
 
 RFC 스펙과 구현체를 공부하면서 HTTP 상태 코드와 API 계약을 혼동하고 있었다는 것을 알게 되었다.
