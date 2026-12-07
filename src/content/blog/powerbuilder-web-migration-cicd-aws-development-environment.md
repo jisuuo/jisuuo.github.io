@@ -181,10 +181,7 @@ VPC는 AWS에서 사용하는 논리적으로 분리된 가상 네트워크 공�
 flowchart LR
   subgraph VPC["VPC"]
     direction LR
-    A["ALB"]
-    B["Docker Server"]
-    C["Web Server"]
-    D["Monitoring Server"]
+    A["ALB"] ~~~ B["Docker Server"] ~~~ C["Web Server"] ~~~ D["Monitoring Server"]
   end
 ```
 
