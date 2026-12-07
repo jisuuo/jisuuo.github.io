@@ -98,9 +98,7 @@ node dist/main.js
 
 ```mermaid
 flowchart LR
-  subgraph HOST["Linux 운영 서버"]
-    SD["systemd"] -->|"ExecStart·재시작"| NODE["Node.js 프로세스<br/>NestJS 앱 포함"] --> PORT[":3000 요청 대기"]
-  end
+  SD["systemd"] -->|"ExecStart·재시작"| NODE["Node.js 프로세스<br/>NestJS 앱 포함"] --> PORT[":3000 요청 대기"]
 ```
 
 이 구성에서 NestJS는 별도의 OS 프로세스가 아니라 Node.js 프로세스 내부에서 실행된다.
