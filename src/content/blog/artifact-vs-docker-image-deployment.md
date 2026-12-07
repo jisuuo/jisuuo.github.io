@@ -98,10 +98,13 @@ node dist/main.js
 이를 관리하기 위해 Linux의 systemd를 사용했다.
 
 ```text
-[Linux 운영 서버] --서비스 관리--> [systemd]
-[systemd] --실행·종료·재시작·상태 관리--> [Node.js 프로세스]
-[Node.js 프로세스] --실행--> [NestJS :3000]
+Linux 운영 서버
+  [systemd] --ExecStart: node dist/main.js--> [Node.js 프로세스]
+  [Node.js 프로세스 내부] --NestJS 초기화--> [:3000에서 HTTP 요청 대기]
+  [systemd] --종료·재시작·상태 관리--> [Node.js 프로세스]
 ```
+
+이 구성에서 NestJS는 별도의 OS 프로세스가 아니라 Node.js 프로세스 내부에서 실행된다.
 
 다음은 systemd의 역할을 설명하기 위한 설정 예시다.
 
