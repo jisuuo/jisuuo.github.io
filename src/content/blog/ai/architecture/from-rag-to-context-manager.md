@@ -55,17 +55,46 @@ ChatGPT·Claude 같은 추가 소스, 작업 큐, atomic memory, 지식 그래�
 
 ## 그림에서 바뀌는 지점
 
-| 경계 | 앞으로 따로 파고들 개념 |
-|---|---|
-| 입력·전송 | 증분 수집, cursor·ID·hash·checkpoint, sanitization·민감도 분류·전송 통제 |
-| 작업 처리 | Producer–Consumer, DB Queue vs Broker, Dual Write, SKIP LOCKED·짧은 트랜잭션, Lease·Heartbeat·Fencing·멱등성, Retry·Backoff·DLQ·Circuit Breaker, Backpressure·Priority·Aging |
-| 기억 | 원문–추출 분리, Atomic Memory, Provenance·Lineage, Temporal Memory·충돌·HITL, Consolidation·Confidence |
-| 추출·정규화 | Structured Output·Schema Validation·LLM-as-Judge·Model Routing, Entity Resolution·Ontology·Relation Extraction·Normalization·alias 후보 |
-| 검색·맥락 | 기존 Hybrid Retrieval, Graph Traversal(BFS·깊이·관계 유형), Reranking·Adaptive Retrieval·Stopping Condition·Context Packing |
-| 보안 | Prompt Injection·Memory Poisoning·Invalidation |
-| 평가·운영 | Ground Truth·Precision/Recall, P50/P95/P99·SLO·Latency Budget·Graceful Degradation, Ablation·재현성·대시보드, Regression·Hard/Soft Quality Gate, Observability·Decision Trace·Feedback Loop |
+흐름도의 각 경계에서 공부할 개념을 묶었다. 아래 항목은 구현 완료 목록이 아니라, 개조안을 검토하기 위한 학습 지도다.
 
-상세 글은 해당 변경을 구현하거나 실험한 뒤 이 표에서 연결한다. 아직 쓰지 않은 글의 빈 링크는 만들지 않았다.
+### 입력·전송
+
+- **수집 누락 방지:** 증분 수집, cursor, 외부 ID·hash·checkpoint
+- **외부 전송 판단:** 정제(sanitization), 민감도 분류, 전송 통제
+
+### 작업 처리
+
+- **작업 전달:** Producer–Consumer, DB Queue와 Broker 비교, Dual Write
+- **중복 실행 방지:** SKIP LOCKED와 짧은 트랜잭션, Lease·Heartbeat·Fencing·멱등성
+- **실패·부하 대응:** Retry·Backoff·DLQ·Circuit Breaker, Backpressure·Priority·Aging
+
+### 기억
+
+- **근거 보존:** 원문과 추출 결과 분리, Atomic Memory, Provenance·Lineage
+- **변화 관리:** Temporal Memory, 충돌과 사람 검토(HITL), Consolidation·Confidence
+
+### 추출·정규화
+
+- **추출 결과 검증:** Structured Output, Schema Validation, LLM-as-Judge, Model Routing
+- **대상 연결:** Entity Resolution, Ontology·Relation Extraction, Normalization·alias 후보
+
+### 검색·맥락
+
+- **후보 찾기:** 기존 Hybrid Retrieval, Graph Traversal(BFS·깊이·관계 유형)
+- **맥락 구성:** Reranking, Adaptive Retrieval, Stopping Condition, Context Packing
+
+### 보안
+
+- **오염 차단과 정정:** Prompt Injection, Memory Poisoning, Invalidation
+
+### 평가·운영
+
+- **검색 품질:** Ground Truth, Precision·Recall
+- **응답 성능:** P50·P95·P99, SLO·Latency Budget, Graceful Degradation
+- **변경 검증:** Ablation·재현성·대시보드, Regression·Hard/Soft Quality Gate
+- **운영 피드백:** Observability, Decision Trace, Feedback Loop
+
+각 항목을 구현하거나 실험하면 여기에서 상세 글로 연결한다.
 
 ## 먼저 바꿀 범위
 
