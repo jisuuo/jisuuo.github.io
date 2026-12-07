@@ -39,8 +39,9 @@ npm run build
 
 빌드 과정에서는 TypeScript 코드가 JavaScript 코드로 변환된다.
 
-```text
-[src/main.ts + src/app.service.ts] --npm run build--> [dist/main.js + dist/app.service.js]
+```mermaid
+flowchart LR
+  A["src/main.ts · src/app.service.ts"] -->|"npm run build"| B["dist/main.js · dist/app.service.js"]
 ```
 
 하지만 빌드 결과물인 `dist`에는 JavaScript를 실행하는 Node.js 자체가 포함되어 있지 않다.
@@ -59,20 +60,19 @@ node dist/main.js
 
 따라서 Docker를 사용하지 않고 빌드 결과물을 전달하는 방식을 선택했다.
 
-```text
-[GitHub-hosted Runner] --npm ci / 빌드 / 압축--> [GitHub Actions Artifact]
-[운영 서버 Self-hosted Runner] --Artifact 다운로드--> [GitHub Actions Artifact]
-[운영 서버 Self-hosted Runner] --압축 해제 / 의존성 설치 / 파일 배포--> [운영 서버]
-[운영 서버 Self-hosted Runner] --서비스 재시작--> [systemd]
+```mermaid
+flowchart TB
+  A["GitHub-hosted Runner"] --> B["npm ci · NestJS 빌드 · 압축"] --> C["GitHub Actions Artifact"]
+  C --> D["운영 서버 Self-hosted Runner"] --> E["압축 해제 · 운영 의존성 설치"] --> F["신규 파일 배포"] --> G["systemd 서비스 재시작"]
 ```
 
 Artifact에는 다음과 같은 파일을 포함했다.
 
-```text
-app.tar.gz
-├── dist/
-├── package.json
-└── package-lock.json
+```mermaid
+flowchart TB
+  A["app.tar.gz"] --> B["dist/"]
+  A --> C["package.json"]
+  A --> D["package-lock.json"]
 ```
 
 운영 서버에서는 해당 Artifact를 다운로드하고 운영에 필요한 의존성을 설치한다.
@@ -97,11 +97,15 @@ node dist/main.js
 
 이를 관리하기 위해 Linux의 systemd를 사용했다.
 
-```text
-Linux 운영 서버
-  [systemd] --ExecStart: node dist/main.js--> [Node.js 프로세스]
-  [Node.js 프로세스 내부] --NestJS 초기화--> [:3000에서 HTTP 요청 대기]
-  [systemd] --종료·재시작·상태 관리--> [Node.js 프로세스]
+```mermaid
+flowchart TB
+  subgraph HOST["Linux 운영 서버"]
+    SD["systemd"]
+    subgraph PROC["Node.js 프로세스 내부"]
+      NODE["node dist/main.js"] --> APP["NestJS 애플리케이션"] --> PORT[":3000에서 HTTP 요청 대기"]
+    end
+    SD -->|"ExecStart · 종료 · 재시작 · 상태 관리"| NODE
+  end
 ```
 
 이 구성에서 NestJS는 별도의 OS 프로세스가 아니라 Node.js 프로세스 내부에서 실행된다.
@@ -141,10 +145,9 @@ GitHub Actions는 애플리케이션을 배포하고 자신의 작업을 종료�
 
 하지만 NestJS와 Node.js, 운영체제 사이에는 다음과 같은 의존 관계가 존재한다.
 
-```text
-[NestJS] --JavaScript 실행--> [Node.js]
-[Node.js] --시스템 라이브러리 사용--> [GLIBC]
-[GLIBC] --시스템 호출 인터페이스--> [Linux Kernel]
+```mermaid
+flowchart TB
+  A["NestJS의 JavaScript"] --> B["Node.js 실행 환경"] --> C["GLIBC 시스템 라이브러리"] --> D["Linux Kernel"]
 ```
 
 NestJS를 실행하려면 Node.js가 필요하고, Node.js 자체도 실행되기 위해 운영체제의 시스템 라이브러리가 필요하다.
@@ -153,9 +156,10 @@ GLIBC는 메모리 할당, 파일 입출력 등 프로그램이 사용하는 여
 
 빌드 환경과 운영 환경을 비교하면 다음과 같다.
 
-```text
-[GitHub Actions] --Node.js 22 + 호환 GLIBC--> [NestJS 빌드 성공]
-[운영 서버] --Node.js 22 + GLIBC 2.26--> X [Node.js 실행 불가]
+```mermaid
+flowchart TB
+  A["GitHub Actions"] --> B["Node.js 22 · 호환 GLIBC"] --> C["NestJS 빌드 성공"]
+  D["운영 서버"] --> E["Node.js 22 · GLIBC 2.26"] --> F["Node.js 실행 불가"]
 ```
 
 이 경우에는 NestJS 코드의 문제가 아니라 NestJS를 실행해야 하는 Node.js 자체가 실행될 수 없는 상황이다.
@@ -174,11 +178,16 @@ GLIBC는 특정 애플리케이션에서만 사용하는 라이브러리가 아�
 
 따라서 기존 호스트의 실행 환경을 변경하기보다 Docker를 사용하여 신규 애플리케이션의 실행 환경을 분리했다.
 
-```text
-[Amazon Linux 2] --기존 운영 환경--> [Tomcat 등] --사용--> [호스트 GLIBC 2.26]
-[Amazon Linux 2] --Docker Container--> [NestJS / Node.js 22] --사용--> [컨테이너 GLIBC 2.36]
-[호스트 GLIBC 2.26] --공유--> [Linux Kernel]
-[컨테이너 GLIBC 2.36] --공유--> [Linux Kernel]
+```mermaid
+flowchart TB
+  subgraph HOST["Amazon Linux 2 호스트"]
+    A["기존 Tomcat 등"] --> B["호스트 GLIBC 2.26"]
+    subgraph CONTAINER["Docker Container"]
+      C["Node.js 22 · NestJS"] --> D["컨테이너 GLIBC 2.36"]
+    end
+  end
+  B --> K["공유 Linux Kernel"]
+  D --> K
 ```
 
 Docker 컨테이너는 호스트의 Linux 커널을 공유하지만 사용자 공간의 실행 환경과 시스템 라이브러리는 별도로 구성할 수 있다.
@@ -224,12 +233,11 @@ CMD ["node", "dist/main.js"]
 
 Docker를 사용하는 운영 서버에서는 다음과 같은 배포 흐름을 구성했다.
 
-```text
-[GitHub-hosted Runner] --Docker Build--> [Docker Image]
-[Docker Image] --포함--> [NestJS 빌드 결과물 / node_modules / Node.js 22 / 시스템 라이브러리]
-[GitHub-hosted Runner] --Image Push--> [GHCR]
-[운영 서버 Self-hosted Runner] --Docker Pull--> [GHCR]
-[운영 서버 Self-hosted Runner] --Docker Compose 실행--> [Docker Container]
+```mermaid
+flowchart TB
+  A["GitHub-hosted Runner"] --> B["Docker Build"] --> C["Docker Image"]
+  C --> D["NestJS 빌드 결과물 · node_modules · Node.js 22 · 시스템 라이브러리"]
+  C --> E["GHCR"] --> F["운영 서버 Self-hosted Runner"] --> G["Docker Compose"] --> H["Docker Container"]
 ```
 
 Artifact 방식에서는 운영 서버에서 Node.js와 npm 의존성을 관리했다.
@@ -240,10 +248,14 @@ Docker 방식에서는 애플리케이션 실행에 필요한 환경을 이미�
 
 프로세스 관리 방식도 달라졌다.
 
-```text
-Artifact 방식: [systemd] --프로세스 관리--> [Node.js] --실행--> [NestJS]
-Docker 방식: [Docker Engine] --컨테이너 관리--> [Docker Container]
-[Docker Container] --포함--> [Node.js / NestJS]
+```mermaid
+flowchart TB
+  subgraph ART["Artifact 방식"]
+    A["systemd"] --> B["Node.js 프로세스"] --> C["프로세스 내부의 NestJS"]
+  end
+  subgraph DOC["Docker 방식"]
+    D["Docker Engine"] --> E["Docker Container"] --> F["Node.js 프로세스 · NestJS 앱"]
+  end
 ```
 
 Docker에서는 컨테이너의 실행, 종료, 재시작 정책을 관리한다.
@@ -256,17 +268,16 @@ GitHub Actions는 두 방식 모두 배포 작업만 담당하며 실제 운영 
 
 운영 서버 A에는 이미 Tomcat이 실행되고 있었다. 따라서 React 빌드 결과물을 기존 Tomcat의 서비스 경로에 배포했다.
 
-```text
-[React 소스코드] --npm run build--> [dist/]
-[dist/] --Artifact 전달--> [기존 Tomcat] --정적 파일 제공--> [브라우저]
+```mermaid
+flowchart TB
+  A["React 소스코드"] -->|"npm run build"| B["dist/"] -->|"Artifact 전달"| C["기존 Tomcat"] --> D["정적 파일 제공"] --> E["브라우저"]
 ```
 
 운영 서버 B에서는 React 빌드 결과물을 Nginx 이미지에 포함하여 배포했다.
 
-```text
-[React 소스코드] --Docker Build--> [Nginx Image]
-[Nginx Image] --React 정적 파일 포함--> [Docker Container]
-[Docker Container] --정적 파일 제공--> [브라우저]
+```mermaid
+flowchart TB
+  A["React 소스코드"] -->|"Docker Build"| B["Nginx Image · React 정적 파일 포함"] --> C["Docker Container"] --> D["정적 파일 제공"] --> E["브라우저"]
 ```
 
 React의 빌드에는 Node.js가 필요하지만 일반적인 SPA 정적 파일을 제공하는 운영 서버에는 Node.js가 반드시 필요한 것은 아니다.
@@ -295,29 +306,18 @@ React의 빌드에는 Node.js가 필요하지만 일반적인 SPA 정적 파일�
 
 #### Artifact 방식
 
-```text
-GitHub-hosted Runner     Actions Artifact     Self-hosted Runner       systemd
-         │                       │                      │                   │
-         │ npm ci, 빌드, 압축     │                      │                   │
-         │ app.tar.gz 업로드 ────>│                      │                   │
-         │                       │<── Artifact 다운로드 ┤                   │
-         │                       ├── app.tar.gz ────────>│                   │
-         │                       │                      │ 압축 해제, 운영 의존성 설치
-         │                       │                      │ 서비스 재시작 ───>│
-         │                       │                      │<── Node.js 실행 ─┤
+```mermaid
+flowchart TB
+  A["GitHub-hosted Runner"] --> B["npm ci · 빌드 · app.tar.gz 압축"] --> C["Actions Artifact 업로드"]
+  C --> D["Self-hosted Runner 다운로드"] --> E["압축 해제 · 운영 의존성 설치"] --> F["systemd 서비스 재시작"] --> G["Node.js 프로세스 · NestJS 앱 실행"]
 ```
 
 #### Docker Image 방식
 
-```text
-GitHub-hosted Runner           GHCR             Self-hosted Runner       Docker Engine
-         │                      │                       │                      │
-         │ Docker Image 빌드    │                       │                      │
-         │ Image Push ─────────>│                       │                      │
-         │                      │<──── Image Pull ───────┤                      │
-         │                      ├──── 배포 이미지 ──────>│                      │
-         │                      │                       │ Docker Compose 실행 ─>│
-         │                      │                       │<─ NestJS 컨테이너 시작 ┤
+```mermaid
+flowchart TB
+  A["GitHub-hosted Runner"] --> B["Docker Image 빌드"] --> C["GHCR Push"]
+  C --> D["Self-hosted Runner Pull"] --> E["Docker Compose 실행"] --> F["Docker Engine"] --> G["NestJS 컨테이너 시작"]
 ```
 
 Docker Image도 넓은 의미에서는 빌드 산출물인 Artifact에 해당한다.
