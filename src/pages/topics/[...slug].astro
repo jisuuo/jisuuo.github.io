@@ -1,6 +1,5 @@
 ---
 import PostList from '../../components/PostList.astro';
-import TopicChecklist from '../../components/TopicChecklist.astro';
 import { TOPIC_GROUPS } from '../../data/topics';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPosts } from '../../utils/posts';
@@ -21,7 +20,6 @@ const crumbs = [group.name, ...path.slice(0, -1).map((t) => t.name)];
 <BaseLayout title={topic.name} description={`${crumbs.join(' › ')} › ${topic.name} 학습 기록`} activeTopic={topic.slug}>
 	{crumbs[crumbs.length - 1] !== topic.name && <p class="muted crumb">{crumbs.join(' › ')}</p>}
 	<h1>{topic.name}</h1>
-	{topic.plan && <TopicChecklist topic={topic} posts={posts} />}
 	{
 		topic.children && (
 			<section>
