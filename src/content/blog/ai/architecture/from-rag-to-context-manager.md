@@ -1,7 +1,8 @@
 ---
-title: "대화 검색에서 기억 관리로 가려면"
-description: "memora의 현재 코드를 살펴보고, 태그 검색 실험과 저장 구조에서 생긴 질문을 바탕으로 개조 방향을 정리했다."
+title: "검색한 기록을 그대로 써도 될까?"
+description: "memora의 검색 구조와 태그 실험을 다시 보며, 과거 기록을 다음 대화에 쓰기 전에 확인할 문제를 정리했다."
 pubDate: 2026-12-07
+updatedDate: 2026-12-08
 tags: ["ai","architecture","memora","rag"]
 topic: "ai/architecture"
 ---
@@ -33,7 +34,12 @@ flowchart TD
 
 ## 태그를 붙여 보며 바뀐 생각
 
-검색을 개선하려고 태그를 벡터·trigram과 나란한 세 번째 순위 신호로 넣는 안을 세웠다. 처음에는 신호가 하나 늘면 관련 기록을 더 잘 찾을 거라고 생각했다. 실제 DB를 복사한 임시 데이터에 태그를 붙여 측정하니, `qwen` 태그를 모든 답변에 붙인 경우 memora 질문의 Hit@1이 **0.67에서 0.44**로 떨어졌다. MRR도 0.759에서 0.630으로 내려갔다. 이 수치는 그 실험 조건의 결과다.
+검색을 개선하려고 태그를 벡터·trigram과 나란한 세 번째 순위 신호로 넣는 안을 세웠다. 처음에는 신호가 하나 늘면 관련 기록을 더 잘 찾을 거라고 생각했다. 실제 DB를 복사한 임시 데이터에 `qwen` 태그를 모든 답변에 붙여 보니 결과는 반대였다.
+
+- Hit@1: **0.67 → 0.44**
+- MRR: **0.759 → 0.630**
+
+memora 질문을 사용한 이 실험 조건에서 나온 수치다.
 
 흔한 태그를 공유하는 기록이 위로 올라오면서 정답을 밀어냈다. 그래서 태그는 기본 검색 순위에서 빼고, 명시적으로 필터를 걸거나 화면에 표시할 때만 쓰기로 했다. 새 검색 방식을 붙일 때도 같은 질문으로 기존 결과와 비교해야겠다고 생각한 이유다.
 
@@ -69,43 +75,34 @@ flowchart TD
 
 ## 그림을 그리며 남긴 질문
 
-### 같은 자료를 다시 가져오면?
+지금 코드와 개조안을 나란히 놓고 보니, 먼저 답해야 할 질문은 일곱 가지였다.
 
-현재 `content_hash`는 같은 본문 저장을 줄여 준다. 하지만 외부 대화가 수정되거나 삭제되면 어떤 기록을 다시 처리해야 할까? 소스를 늘리기 전에 외부 ID와 버전, hash를 정하고, 어디까지 가져왔는지 cursor와 checkpoint로 남겨야 한다. 가져온 내용을 저장하거나 전송하기 전에는 민감도 분류, 정제(sanitization), 전송 통제 방법도 정해야 한다.
+1. **같은 자료를 다시 가져오면?** `content_hash`는 같은 본문을 구분하지만 수정·삭제된 원문은 추적하지 못한다. 소스를 늘리기 전에 원문 ID와 버전을 정해야 한다.
 
-### 추출 도중 실패하면?
+2. **추출 도중 실패하면?** 지금 훅은 그 자리에서 임베딩과 저장을 처리한다. 작업을 분리할 때는 중간에 실패해도 원문과 작업이 어긋나지 않아야 한다.
 
-지금 훅은 임베딩과 DB 작업을 그 자리에서 처리한다. 입력이 많아져 처리를 분리한다면, 먼저 PostgreSQL 작업 큐로 충분한지 Broker가 필요한지 비교하려 한다(Producer–Consumer). 원문은 저장됐는데 작업 등록이 빠지는 Dual Write 문제도 생긴다.
+3. **“검토 중”과 “확정”은 같은 기억인가?** 현재의 저장 시각만으로는 결정이 바뀐 시점을 알 수 없다. 원문 근거와 유효 시점을 남기고, 충돌은 사람이 확인할 방법이 필요하다.
 
-워커를 여러 개 두는 시점에는 같은 작업을 둘이 잡거나, 늦게 끝난 워커가 최신 결과를 덮는 상황을 막아야 한다. `SKIP LOCKED`와 짧은 트랜잭션, Lease·Heartbeat·Fencing·멱등성을 공부하는 이유다. 재시도(Retry·Backoff), 실패 작업 보관(DLQ), 장애 전파 차단(Circuit Breaker), 처리량 제한(Backpressure)과 작업 우선순위(Priority)·대기 시간(Aging)은 실제 적체가 생기는지 본 뒤 정하려 한다.
+4. **모델이 뽑은 내용을 어디까지 믿을까?** JSON 형식이 맞아도 원문에 없는 결정일 수 있다. 근거 구간을 확인하고, 같은 이름의 사람·프로젝트를 성급하게 합치지 않아야 한다.
 
-### “검토 중”과 “확정”은 같은 기억인가?
+5. **찾은 결과를 그대로 넣어도 될까?** 벡터+trigram 검색은 기준선으로 남긴다. 관계 탐색이나 재정렬이 실제 답변을 개선하는지 따로 비교해야 한다.
 
-한 문장에 결정이 여러 개 들어갈 수도 있으니 원문과 추출한 주장(Atomic Memory)을 따로 저장하려 한다. 주장이 어느 원문 구간에서 나왔고, 나중에 어떻게 수정됐는지 따라갈 수 있어야 한다(Provenance·Lineage).
+6. **잘못 저장한 기억은 어떻게 되돌릴까?** 원문이 정정·삭제되면 그 원문에서 만든 주장도 다시 확인해야 한다. 외부 원문의 지시가 기억으로 들어가는 경우도 막아야 한다.
 
-특히 “검토 중”이 “확정”으로 바뀐 시점을 저장하는 방식(Temporal Memory)이 고민이다. 같은 주장을 합치는 Consolidation, 확신도(Confidence)를 쓰더라도 충돌을 조용히 덮어서는 안 된다. 처음에는 사람이 근거를 보고 승인하는 흐름(HITL)을 생각하고 있다.
+7. **좋아졌다는 말은 어떻게 확인할까?** 태그 실험처럼 같은 질문으로 전후를 비교한다. 정답을 찾는 비율뿐 아니라 틀린 질문과 응답 시간도 함께 보려 한다.
 
-### 모델이 뽑은 내용을 어디까지 믿을까?
-
-모델이 JSON을 제대로 채웠어도 원문에 없는 결정을 적었을 수 있다. 출력 형식을 제한하고 검사하는 것(Structured Output·Schema Validation)에 더해, 주장의 근거가 원문에 실제로 있는지 확인해야 한다. 다른 모델에게 다시 판단시키는 방법(LLM-as-Judge)과 작업별 모델 선택(Model Routing)은 비용과 오판을 비교해 보려 한다.
-
-태그 별칭을 다뤄 봤지만, 사람·프로젝트·도구의 이름을 합치는 일은 더 조심스럽다. 같은 이름이 같은 대상을 가리키는지(Entity Resolution), 어떤 관계인지(Relation Extraction)를 먼저 살펴야 한다. Ontology와 표기 정규화(Normalization), alias는 자동 병합 규칙이 아니라 검토할 후보를 만드는 데서 시작하려 한다.
-
-### 찾은 결과를 그대로 넣어도 될까?
-
-지금의 벡터+trigram 검색(Hybrid Retrieval)은 비교 기준으로 남긴다. 관계를 따라 찾는 방법(Graph Traversal)을 더한다면, 근거가 확인된 관계만 탐색하고 BFS 깊이도 제한해야 한다. 어떤 관계 유형이 실제 질문에 도움이 되는지는 아직 모른다.
-
-찾은 기록을 다시 정렬(Reranking)하거나 질문마다 검색 경로를 고르는 방식(Adaptive Retrieval)도 시험할 수 있다. 다만 언제 검색을 멈추고(Stopping Condition), 제한된 길이 안에 어떤 근거를 넣을지(Context Packing)까지 봐야 답변에 쓰이는 내용을 비교할 수 있다.
-
-### 잘못 저장한 기억은 어떻게 되돌릴까?
-
-외부 원문의 지시를 그대로 따르면 Prompt Injection이 되고, 잘못된 주장이 확정 기억으로 들어가면 Memory Poisoning이 된다. 잘못된 원문을 정정하거나 삭제했을 때 파생 기억까지 찾아 무효화(Invalidation)할 수 있어야 한다. 지금의 패턴 가림만으로 이 문제가 해결됐다고 볼 수는 없다.
-
-### 좋아졌다는 말은 어떻게 확인할까?
-
-태그 실험에서는 같은 질문으로 검색 순위를 비교한 덕분에 문제를 찾았다. 다음에는 정답 세트(Ground Truth)를 고정하고 Precision·Recall과 실패한 질문을 함께 보려 한다. 속도도 평균 하나로 끝내지 않고 P50·P95·P99를 기록해야 한다. 허용할 지연(SLO·Latency Budget)과 일부 단계가 실패했을 때의 응답(Graceful Degradation)은 그 결과를 보고 정할 수 있다.
-
-기능을 하나씩 빼서 비교하는 Ablation, 같은 조건으로 다시 돌릴 수 있는 실험 대시보드가 필요하다. 기존 결과가 나빠졌는지(Regression) 확인할 때 보안·정합성은 반드시 지키고(Hard Gate), 검색 품질·비용·속도는 기준을 두고 비교하려 한다(Soft Gate). 틀린 답이 나오면 처리 경로를 기록해 원인을 찾고(Observability·Decision Trace), 수정한 사례를 다음 평가에 넣는 흐름(Feedback Loop)까지 연결하고 싶다.
+<details class="study-notes">
+<summary>질문별로 더 공부할 개념</summary>
+<ul>
+  <li><strong>수집:</strong> 증분 수집, cursor·ID·hash·checkpoint, sanitization·민감도 분류·전송 통제</li>
+  <li><strong>작업 처리:</strong> Producer–Consumer, DB Queue와 Broker, Dual Write, SKIP LOCKED·짧은 트랜잭션, Lease·Heartbeat·Fencing·멱등성, Retry·Backoff·DLQ·Circuit Breaker, Backpressure·Priority·Aging</li>
+  <li><strong>기억:</strong> 원문과 추출 결과 분리, Atomic Memory, Provenance·Lineage, Temporal Memory·충돌·HITL, Consolidation·Confidence</li>
+  <li><strong>추출·정규화:</strong> Structured Output·Schema Validation·LLM-as-Judge·Model Routing, Entity Resolution·Ontology·Relation Extraction·Normalization·alias 후보</li>
+  <li><strong>검색·맥락:</strong> Hybrid Retrieval, Graph Traversal(BFS·깊이·관계 유형), Reranking·Adaptive Retrieval·Stopping Condition·Context Packing</li>
+  <li><strong>보안:</strong> Prompt Injection·Memory Poisoning·Invalidation</li>
+  <li><strong>평가·운영:</strong> Ground Truth·Precision/Recall, P50/P95/P99·SLO·Latency Budget·Graceful Degradation, Ablation·재현성·대시보드, Regression·Hard/Soft Quality Gate, Observability·Decision Trace·Feedback Loop</li>
+</ul>
+</details>
 
 ## 먼저 해 볼 범위
 

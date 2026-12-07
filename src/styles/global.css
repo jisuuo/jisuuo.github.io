@@ -86,6 +86,23 @@ hr {
 	padding: 0.5rem;
 	border: 1px solid var(--border);
 }
+.prose .study-notes {
+	margin: 1.5rem 0;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--bg-soft);
+}
+.prose .study-notes summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.prose .study-notes[open] summary {
+	margin-bottom: 0.75rem;
+}
+.prose .study-notes ul {
+	margin-bottom: 0;
+}
 code {
 	padding: 0.15em 0.35em;
 	font-family: var(--font-mono);
