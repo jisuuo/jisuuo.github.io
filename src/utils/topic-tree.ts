@@ -9,7 +9,7 @@ export type Topic = {
 };
 
 export type TopicGroup = {
-	id: 'cs' | 'lang' | 'projects' | 'retro';
+	id: 'cs' | 'lang' | 'projects' | 'retro' | 'ai';
 	name: string;
 	topics: Topic[];
 };
