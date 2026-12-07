@@ -2,8 +2,8 @@
 title: 'PowerBuilder에서 웹으로의 마이그레이션 — CI/CD와 AWS 개발 환경 구축'
 description: 'PowerBuilder 기반 유통관리 시스템을 React와 NestJS 기반의 웹 서비스로 마이그레이션하면서 개발 환경의 CI/CD를 구축했다.'
 pubDate: 2026-12-07
-tags: ['architecture', 'infrastructure', 'aws', 'cicd', 'network']
-topic: 'cs/network'
+tags: ['architecture', 'infrastructure', 'aws', 'cicd']
+topic: 'engineering/infrastructure'
 ---
 
 # PowerBuilder에서 웹으로의 마이그레이션 — CI/CD와 AWS 개발 환경 구축
