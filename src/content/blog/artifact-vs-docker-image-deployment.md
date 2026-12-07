@@ -394,6 +394,43 @@ React의 빌드에는 Node.js가 필요하지만 일반적인 SPA 정적 파일�
 | 배포 용량 | 상대적으로 작음 | 상대적으로 큼 |
 | 실행 환경 재현성 | 별도 환경 관리 필요 | 이미지 단위 관리 |
 
+### 배포 시퀀스 다이어그램
+
+두 방식 모두 GitHub Actions가 배포를 마친 뒤에는 운영 서버의 프로세스 관리 주체가 애플리케이션을 계속 실행한다.
+
+#### Artifact 방식
+
+```mermaid
+sequenceDiagram
+    participant CI as GitHub-hosted Runner
+    participant A as Actions Artifact
+    participant SR as Self-hosted Runner
+    participant SD as systemd
+    CI->>CI: npm ci, 빌드, app.tar.gz 압축
+    CI->>A: Artifact 업로드
+    SR->>A: Artifact 다운로드
+    A-->>SR: app.tar.gz
+    SR->>SR: 압축 해제, npm ci --omit=dev
+    SR->>SD: 서비스 재시작
+    SD-->>SR: Node.js 프로세스 실행
+```
+
+#### Docker Image 방식
+
+```mermaid
+sequenceDiagram
+    participant CI as GitHub-hosted Runner
+    participant GHCR as GHCR
+    participant SR as Self-hosted Runner
+    participant D as Docker Engine
+    CI->>CI: Docker Image 빌드
+    CI->>GHCR: Image Push
+    SR->>GHCR: Image Pull
+    GHCR-->>SR: 배포 이미지
+    SR->>D: Docker Compose 실행
+    D-->>SR: NestJS 컨테이너 시작
+```
+
 Docker Image도 넓은 의미에서는 빌드 산출물인 Artifact에 해당한다.
 
 이번 비교에서는 애플리케이션 파일을 압축하여 전달하는 방식과 컨테이너 이미지를 전달하는 방식을 구분하기 위해 두 용어를 사용했다.
