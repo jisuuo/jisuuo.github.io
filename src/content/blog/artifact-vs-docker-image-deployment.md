@@ -3,7 +3,7 @@ title: '같은 애플리케이션, 다른 배포 방식 — Artifact와 Docker I
 description: '운영 서버의 실행 환경에 따라 Artifact와 Docker Image 배포 방식을 비교하고, Node.js와 GLIBC, systemd의 역할을 정리했다.'
 pubDate: 2026-12-07
 tags: ['devops', 'operating-system', 'docker', 'artifact', 'systemd']
-topic: 'cs/os'
+topic: 'engineering/devops'
 ---
 
 # 같은 애플리케이션, 다른 배포 방식 — Artifact와 Docker Image
