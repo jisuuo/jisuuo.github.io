@@ -97,13 +97,9 @@ node dist/main.js
 이를 관리하기 위해 Linux의 systemd를 사용했다.
 
 ```mermaid
-flowchart TB
+flowchart LR
   subgraph HOST["Linux 운영 서버"]
-    SD["systemd"]
-    subgraph PROC["Node.js 프로세스 내부"]
-      NODE["node dist/main.js"] --> APP["NestJS 애플리케이션"] --> PORT[":3000에서 HTTP 요청 대기"]
-    end
-    SD -->|"ExecStart · 종료 · 재시작 · 상태 관리"| NODE
+    SD["systemd"] -->|"ExecStart·재시작"| NODE["Node.js 프로세스<br/>NestJS 앱 포함"] --> PORT[":3000 요청 대기"]
   end
 ```
 
@@ -155,16 +151,18 @@ GLIBC는 메모리 할당, 파일 입출력 등 프로그램이 사용하는 여
 
 빌드 환경과 운영 환경을 비교하면 다음과 같다.
 
+**빌드 환경**
+
 ```mermaid
-flowchart TB
-  subgraph BUILD["빌드 환경"]
-    direction LR
-    A["GitHub Actions"] --> B["Node.js 22·호환 GLIBC"] --> C["NestJS 빌드 성공"]
-  end
-  subgraph RUN["운영 환경"]
-    direction LR
-    D["운영 서버"] --> E["Node.js 22·GLIBC 2.26"] --> F["Node.js 실행 불가"]
-  end
+flowchart LR
+  A["GitHub Actions"] --> B["Node.js 22·호환 GLIBC"] --> C["NestJS 빌드 성공"]
+```
+
+**운영 환경**
+
+```mermaid
+flowchart LR
+  D["운영 서버"] --> E["Node.js 22·GLIBC 2.26"] --> F["Node.js 실행 불가"]
 ```
 
 이 경우에는 NestJS 코드의 문제가 아니라 NestJS를 실행해야 하는 Node.js 자체가 실행될 수 없는 상황이다.
@@ -251,16 +249,18 @@ Docker 방식에서는 애플리케이션 실행에 필요한 환경을 이미�
 
 프로세스 관리 방식도 달라졌다.
 
+**Artifact 방식**
+
 ```mermaid
-flowchart TB
-  subgraph ART["Artifact 방식"]
-    direction LR
-    A["systemd"] --> B["Node.js 프로세스"] --> C["내부의 NestJS 앱"]
-  end
-  subgraph DOC["Docker 방식"]
-    direction LR
-    D["Docker Engine"] --> E["Docker Container"] --> F["Node.js·NestJS 앱"]
-  end
+flowchart LR
+  A["systemd"] --> B["Node.js 프로세스"] --> C["내부의 NestJS 앱"]
+```
+
+**Docker 방식**
+
+```mermaid
+flowchart LR
+  D["Docker Engine"] --> E["Docker Container"] --> F["Node.js·NestJS 앱"]
 ```
 
 Docker에서는 컨테이너의 실행, 종료, 재시작 정책을 관리한다.
