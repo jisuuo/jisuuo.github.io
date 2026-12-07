@@ -76,10 +76,8 @@ ports:
 프론트엔드와 백엔드 각각의 저장소에 개발 환경 전용 Workflow를 추가했다.
 
 ```mermaid
-flowchart TB
-  A["GitHub Actions"] --> B["빌드 및 검증"] --> C["Docker Image 생성"] --> D["GHCR 업로드"]
-  D --> E["SSH 배포 명령"] --> F["EC2 Docker Server"]
-  F --> G["서버 자원 확인"] --> H["Image Pull"] --> I["개발 컨테이너 실행"] --> J["정상 동작 검증"]
+flowchart LR
+  A["GitHub Actions<br/>빌드·검증"] --> B["Docker Image<br/>GHCR 업로드"] --> C["EC2 Docker Server<br/>SSH 배포·Image Pull"] --> D["개발 컨테이너<br/>실행·검증"]
 ```
 
 서버에서 직접 소스코드를 빌드하지 않고 GitHub Actions에서 이미지를 생성한 후 서버에서는 해당 이미지를 내려받아 실행하도록 구성했다.
@@ -161,8 +159,14 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  A["기존 VPC 및 ALB 확인"] --> B["대상 그룹 생성"] --> C["ALB 리스너 규칙 추가"]
-  C --> D["Health Check 및 보안 그룹 확인"] --> E["HTTPS 인증서 확인"] --> F["Route 53 도메인 등록"]
+  subgraph SETUP["① 연결 설정"]
+    direction LR
+    A["VPC·ALB 확인"] --> B["대상 그룹 생성"] --> C["리스너 규칙 추가"]
+  end
+  subgraph CHECK["② 검증과 도메인"]
+    direction LR
+    D["Health Check·보안 그룹"] --> E["HTTPS 인증서"] --> F["Route 53 등록"]
+  end
 ```
 
 ### 6-1. VPC 및 로드밸런서 확인
@@ -205,8 +209,8 @@ flowchart TB
 하지만 대상 그룹의 포트는 ALB가 내부 서버로 요청을 전달할 때 사용하는 목적지 포트다.
 
 ```mermaid
-flowchart TB
-  A["ALB Listener :443"] --> B["대상 그룹 목적지"] --> C["EC2 Host :3011"] --> D["Docker Port Mapping"] --> E["Nginx :80"]
+flowchart LR
+  A["ALB Listener :443"] -->|"대상 그룹 목적지"| B["EC2 Host :3011"] -->|"Docker 포트 매핑"| C["Nginx :80"]
 ```
 
 대상 그룹은 3011번 포트를 사용하는 서버를 검색하는 것이 아니다.
@@ -244,8 +248,8 @@ flowchart TB
 ALB의 아웃바운드와 EC2의 인바운드에서 해당 통신을 허용해야 한다.
 
 ```mermaid
-flowchart TB
-  A["ALB"] --> B["서버 :3011 연결 시도"] --> C["EC2 Security Group"] --> D["출발지·프로토콜·포트 검사"] --> E["Docker Server :3011"]
+flowchart LR
+  A["ALB"] -->|"서버 :3011 연결"| B["EC2 Security Group"] -->|"규칙 검사"| C["Docker Server :3011"]
 ```
 
 기존 Docker 서버의 인바운드 규칙에는 ALB에 연결된 보안 그룹을 출발지로 하는 모든 트래픽 허용 규칙이 이미 존재했다.
@@ -377,10 +381,10 @@ flowchart TB
 추후 요청량이 증가하여 백엔드를 여러 컨테이너로 확장한다면 Nginx에서 로드밸런싱을 담당하도록 구성할 수도 있다.
 
 ```mermaid
-flowchart TB
+flowchart LR
   A["브라우저"] --> B["AWS ALB"] --> C["EC2 Host :3011"] --> D["Nginx :80"]
-  D --> E["NestJS 컨테이너 1 :3000"]
-  D --> F["NestJS 컨테이너 2 :3000"]
+  D --> E["NestJS 1 :3000"]
+  D --> F["NestJS 2 :3000"]
 ```
 
 이 경우에도 두 백엔드 컨테이너는 동일한 내부 3000번 포트를 사용할 수 있다.
@@ -399,10 +403,15 @@ Nginx의 upstream 설정 등을 통해 여러 백엔드에 요청을 분산할 �
 
 ```mermaid
 flowchart TB
-  A["브라우저"] --> B["DNS / Route 53"] --> C["ALB 공인 IP 반환"] --> D["HTTPS :443"] --> E["ALB"]
-  E --> F["Host 헤더 검사"] --> G["대상 그룹 :3011"] --> H["EC2 Host :3011"] --> I["Nginx :80"]
-  I -->|"화면 요청"| J["React 정적 파일"]
-  I -->|"/auth/, /graphql"| K["NestJS :3000"] --> L["개발 Oracle DB"]
+  subgraph ENTRY["① 외부 접속"]
+    direction LR
+    A["브라우저"] --> B["DNS / Route 53"] --> C["ALB :443"] --> D["EC2 :3011"]
+  end
+  subgraph SERVICE["② 서비스 내부"]
+    direction LR
+    E["Nginx :80"] -->|"화면"| F["React 정적 파일"]
+    E -->|"/auth/, /graphql"| G["NestJS :3000"] --> H["개발 Oracle DB"]
+  end
 ```
 
 ### 요청 시퀀스 다이어그램
@@ -411,17 +420,18 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-  subgraph DNS["도메인 조회"]
+  subgraph DNS["① 도메인 조회"]
+    direction LR
     A["브라우저"] --> B["DNS Resolver"] --> C["Route 53 A Alias"] --> D["ALB 주소 반환"]
   end
-  subgraph PAGE["화면 요청"]
-    E["브라우저 GET /"] --> F["ALB :443"] --> G["Nginx :80 · EC2 :3011"] --> H["React 정적 파일"] --> I["화면 응답"]
+  subgraph PAGE["② 화면 요청"]
+    direction LR
+    E["브라우저 GET /"] --> F["ALB :443"] --> G["Nginx :80"] --> H["React 정적 파일"]
   end
-  subgraph API["API 요청"]
-    J["브라우저 /graphql"] --> K["ALB :443"] --> M["Nginx :80"] --> N["NestJS :3000"] --> O["Oracle DB"] --> P["API 응답"]
+  subgraph API["③ API 요청"]
+    direction LR
+    J["브라우저 /graphql"] --> K["ALB :443"] --> M["Nginx :80"] --> N["NestJS :3000"] --> O["Oracle DB"]
   end
-  D --> E
-  I --> J
 ```
 
 DNS 조회와 실제 HTTP 요청은 별개의 과정이다.
