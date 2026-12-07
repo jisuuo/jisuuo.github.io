@@ -1,14 +1,12 @@
 ---
 title: "AI Context Manager의 전체 흐름"
-description: "원문에서 답변까지, memora 확장 설계의 데이터 흐름과 책임을 정리한다."
+description: "원문에서 답변까지, AI Context Manager의 데이터 흐름과 책임을 정리한다."
 pubDate: 2026-12-07
-tags: ["ai","architecture","memora"]
+tags: ["ai","architecture","context-engineering"]
 series: 'AI Context Manager'
-seriesOrder: 2
+seriesOrder: 3
 topic: 'ai/architecture'
 ---
-
-> **상태:** 아래 전체 흐름은 memora의 장기 설계다. 현재 저장소에는 Claude Code용 로컬 RAG가 있다.
 
 ## 핵심 정의
 
@@ -25,9 +23,9 @@ AI Context Manager는 원문을 수집하고, 근거 있는 기억으로 바꾸�
 
 “PostgreSQL을 검토 중”이라는 문장을 검색해 찾았더라도, 시점과 상태를 버리면 “사용 확정”이라고 잘못 전달할 수 있다. 단계마다 남긴 근거가 잘못된 답변의 원인을 찾게 해 준다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-현재 memora는 Claude Code 훅이 프롬프트와 답변을 저장하고, PostgreSQL의 벡터+trigram 검색 결과를 맥락에 넣는다. 다중 소스 수집, 원문과 atomic memory 분리, 충돌 보류, 근거 추적은 설계 후보이며 구현 확인 대상이다.
+한 로컬 RAG는 대화 기록을 검색해 입력에 넣는다. 이를 확장한다면 원문 ID·시점·승인 상태를 확인한 기억만 넣는 경로를 추가할 수 있다. 전체 차이는 [기존 RAG와 확장 설계 비교](/blog/ai/architecture/from-rag-to-context-manager/)에 정리했다.
 
 ## 선택 기준
 

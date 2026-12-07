@@ -4,11 +4,9 @@ description: "Backoff, DLQ, Circuit Breaker, Backpressure, Priority와 Aging을 
 pubDate: 2026-12-07
 tags: ["ai","retry","backpressure"]
 series: 'AI Context Manager'
-seriesOrder: 15
+seriesOrder: 16
 topic: 'ai/pipeline'
 ---
-
-> **상태:** 아래 장애 복구·스케줄링은 memora 장기 설계 예시다.
 
 ## 핵심 정의
 
@@ -26,9 +24,9 @@ Retry는 다시 시도하는 것, 지수 Backoff는 재시도 간격을 늘리�
 
 모델 API가 느려졌을 때 모든 작업이 즉시 재시도하면 장애가 커진다. 우선순위만 쓰면 오래된 낮은 우선순위 작업은 영원히 처리되지 않을 수 있다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-시간 제한·일시적 네트워크 오류는 재시도하되, 스키마 불일치나 권한 거절은 원인을 분류해 보류한다. 사람 요청을 높은 우선순위로 두더라도 대기 시간이 길수록 우선순위를 올리는 Aging을 검토한다.
+모델 API가 5분간 느려졌다고 가정하자. 일시 오류는 간격을 늘려 재시도하고, 권한 거절은 보류한다. 큐 대기 시간이 커지면 수집·모델 동시성을 낮추고 오래 기다린 낮은 우선순위 작업에는 Aging을 적용할 수 있다.
 
 ## 선택 기준
 

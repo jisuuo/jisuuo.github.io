@@ -4,11 +4,9 @@ description: "벡터·키워드 검색과 근거 있는 관계 탐색을 언제 
 pubDate: 2026-12-07
 tags: ["ai","hybrid-search","graph"]
 series: 'AI Context Manager'
-seriesOrder: 10
+seriesOrder: 11
 topic: 'ai/retrieval'
 ---
-
-> **상태:** memora에는 벡터+trigram 결과를 RRF로 합치는 검색이 있다. 아래 관계 그래프 탐색은 설계 예시다.
 
 ## 핵심 정의
 
@@ -25,9 +23,9 @@ Hybrid Retrieval은 서로 다른 검색 신호를 결합한다. 벡터는 의�
 
 “Postgres”와 “PostgreSQL”은 표현이 다르고, “누가 DB를 채택했나?”는 이름보다 관계가 중요하다. 그래프를 무제한 따라가면 관련 없는 노드가 늘어난다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-현재 기준선은 pgvector+trigram과 유사도 하한이다. 대시보드의 유사도 연결은 검증된 knowledge graph가 아니다. 확장 설계에서는 승인된 uses/decided 같은 관계만 BFS로 탐색하고, 깊이·방문 노드 수·프로젝트 범위를 제한한다.
+벡터+trigram 결합 검색을 기준선으로 두고 “누가 어떤 결정을 했나?” 같은 질문에만 관계 탐색을 추가해 볼 수 있다. 관계는 승인된 유형만 따라가고 BFS 깊이·방문 수·권한 범위를 제한한다. 관계 탐색은 설계 예시다.
 
 ## 선택 기준
 

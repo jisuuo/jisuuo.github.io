@@ -4,11 +4,9 @@ description: "SKIP LOCKED, 짧은 트랜잭션, Lease·Heartbeat·Fencing·멱�
 pubDate: 2026-12-07
 tags: ["ai","lease","idempotency"]
 series: 'AI Context Manager'
-seriesOrder: 14
+seriesOrder: 15
 topic: 'ai/pipeline'
 ---
-
-> **상태:** 아래 다중 워커 제어는 memora에 아직 없는 설계 예시다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ SKIP LOCKED는 다른 워커가 잠근 job을 건너뛰며 선점할 때 쓴다.
 
 워커가 죽으면 job을 다시 가져와야 한다. 하지만 오래된 워커가 뒤늦게 끝나면 새 워커 결과를 덮어쓸 수 있다. 처리하는 동안 행 잠금을 오래 잡는 것도 병목이다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-source ID·버전·처리 버전으로 안정적인 작업 키를 만들고, 결과 반영 시 현재 fencing token과 일치하는지 검사한다. 현재 content_hash upsert는 이 작업 단위 멱등성을 보장하지 않는다.
+워커 A가 느려 lease를 잃고 B가 같은 작업을 다시 가져온 상황을 생각해 보자. B의 token이 최신이라면 A의 늦은 결과는 저장하지 않는다. 작업 키와 결과의 고유 제약도 함께 설계해야 한다.
 
 ## 선택 기준
 

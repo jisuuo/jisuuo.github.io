@@ -4,11 +4,9 @@ description: "모델의 후보 생성과 코드의 검증·권한·상태 관리
 pubDate: 2026-12-07
 tags: ["ai","llm","validation"]
 series: 'AI Context Manager'
-seriesOrder: 4
+seriesOrder: 5
 topic: 'ai/architecture'
 ---
-
-> **상태:** 아래 책임 분리는 memora 확장 설계 예시다.
 
 ## 핵심 정의
 
@@ -25,9 +23,9 @@ LLM은 자유로운 문장에서 **후보**를 뽑는 데 유용하다. 코드�
 
 모델이 “PostgreSQL을 쓰기로 했다”고 추출해도 원문이 “검토하자”였다면 확정할 수 없다. JSON 형식이 맞는 것과 원문에 근거가 있는 것은 별개다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-새 기억 후보에 원문 span과 상태를 요구하고, 코드가 span 존재와 허용 상태 전이를 검사한다. 기존 memora의 단일 기록 저장 경로에는 이 검토 단계가 없다.
+회의록의 “DB를 검토한다”에서 모델이 status=confirmed를 내놓았다고 가정하자. 코드는 원문 근거와 허용 상태를 검사해 후보를 보류하고, 사람이 의미를 확인한다. 이는 설계 예시다.
 
 ## 선택 기준
 

@@ -1,14 +1,12 @@
 ---
 title: "검색 품질을 재는 방법"
-description: "Precision, Recall, Ground Truth와 기존 memora 검색 지표의 차이를 정리한다."
+description: "Precision, Recall, Ground Truth와 답변 정확도를 구분한다."
 pubDate: 2026-12-07
 tags: ["ai","evaluation","precision-recall"]
 series: 'AI Context Manager'
-seriesOrder: 18
+seriesOrder: 19
 topic: 'ai/evaluation'
 ---
-
-> **상태:** memora의 벤치마크에는 Hit@1·Hit@k·MRR이 있다. 아래의 기억 정확도 평가는 확장 과제다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ Precision은 반환한 결과 중 정답의 비율, Recall은 전체 정답 중 
 
 상위 5개에 관련 문서가 있어도 모델이 “검토 중”을 “확정”으로 답하면 품질은 낮다. 자동 생성된 질문·답변만 정답으로 쓰면 원래 모델의 실수가 평가셋에 남을 수 있다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-기존 queries.json으로 현재 검색 기준선을 재측정한다. 확장 평가셋에는 시간 변화, 충돌, alias 오병합, 삭제·권한 철회를 넣고 원문 span과 기억 상태를 정답으로 표시한다.
+검색 평가 질문에 정답 원문 ID를 붙이고, 같은 질문의 답변에는 올바른 상태와 시점을 표시한다. 기존 Hit@k 결과와 답변 정확도를 나누어 비교하면 검색 실패인지 맥락 구성 실패인지 구별할 수 있다.
 
 ## 선택 기준
 

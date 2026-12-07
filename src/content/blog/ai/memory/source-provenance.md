@@ -4,11 +4,9 @@ description: "Provenance와 Lineage로 기억의 근거와 변경 영향을 추�
 pubDate: 2026-12-07
 tags: ["ai","provenance","lineage"]
 series: 'AI Context Manager'
-seriesOrder: 6
+seriesOrder: 7
 topic: 'ai/memory'
 ---
-
-> **상태:** 원문과 atomic memory의 분리, 다대다 근거 연결은 memora 확장 설계다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ topic: 'ai/memory'
 
 한 원문에서 여러 주장이 나오고, 한 주장을 여러 원문이 뒷받침할 수 있다. 원문이 정정되거나 삭제되면 연결된 기억과 인덱스까지 찾아야 한다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-현재 rag_memory는 본문과 임베딩을 한 행에 저장한다. 확장 시 source의 외부 ID·버전·권한, memory 후보, source span, 지지/반박 관계를 별도로 둔다. “PostgreSQL 채택” 기억에서 어느 문장과 어느 추출 실행이 근거인지 역추적한다.
+한 회의록에서 “DB 검토”와 “담당자 지정” 두 기억을 추출했다고 가정하자. 두 기억은 같은 원문 버전에 연결되고, 다른 메모가 결정을 확인하면 그 기억에 두 번째 근거를 연결한다. 이 다대다 연결은 설계 예시다.
 
 ## 선택 기준
 

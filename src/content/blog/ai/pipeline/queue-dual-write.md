@@ -4,11 +4,9 @@ description: "Producer-Consumer, PostgreSQL Queue와 Broker 선택, Dual Write �
 pubDate: 2026-12-07
 tags: ["ai","queue","dual-write"]
 series: 'AI Context Manager'
-seriesOrder: 13
+seriesOrder: 14
 topic: 'ai/pipeline'
 ---
-
-> **상태:** memora의 현재 훅은 동기 처리한다. 아래 큐는 장기 설계 후보이다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ Producer는 수집한 원문으로 작업을 만들고 Consumer는 추출·검�
 
 원문만 저장되고 작업이 없으면 처리되지 않는다. 작업만 발행되면 아직 없는 원문을 읽으려 한다. 비동기화는 지연을 분리하지만 복구와 중복 처리 계약이 필요하다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-MVP는 단일 프로세스·수동 입력으로도 충분하다. 워커가 필요해지면 PostgreSQL의 원문·job을 같은 트랜잭션에 기록하는 안부터 검토한다. 처리량·독립 확장·운영 요구가 커지면 Broker+outbox를 비교한다.
+원문을 DB에 저장했지만 추출 작업 발행 전에 프로세스가 죽는 경우가 있다. 원문과 job을 한 DB 트랜잭션에 넣거나, 외부 Broker가 필요하면 outbox를 두는 안을 비교한다. 이는 비동기 처리 설계 예시다.
 
 ## 선택 기준
 

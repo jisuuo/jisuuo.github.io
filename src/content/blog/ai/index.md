@@ -1,14 +1,14 @@
 ---
 title: "AI Context Manager 학습 지도"
-description: "memora를 사례로 AI 기억, 검색, 처리, 보안, 평가를 빠르게 훑는 학습 로드맵."
+description: "AI 기억, 검색, 처리, 보안, 평가를 빠르게 훑는 학습 로드맵."
 pubDate: 2026-12-07
-tags: ["ai","memora","roadmap"]
+tags: ["ai","roadmap"]
 series: 'AI Context Manager'
 seriesOrder: 1
 topic: 'ai'
 ---
 
-memora를 사례로 AI 시스템의 한 조각씩 복습하기 위한 지도다. **현재 코드에서 확인한 것**과 **앞으로 검토할 설계**를 구분해 읽는다. 각 글은 정의 → 필요성 → 사례 → 선택 기준 → 실험 질문 순서다.
+AI 시스템의 한 조각씩 빠르게 복습하기 위한 지도다. 개념 글은 독립적으로 읽을 수 있고, 일부 적용 예시는 로컬 RAG 프로젝트 memora를 바탕으로 한다. [현재 구조와 확장 설계 비교](/blog/ai/architecture/from-rag-to-context-manager/)에서 구현 사실과 설계 후보를 한눈에 볼 수 있다.
 
 ## 핵심 정의
 
@@ -25,7 +25,7 @@ AI Context Manager는 여러 자료에서 필요한 근거를 모아 현재 질�
 
 ## 읽는 순서
 
-1. [전체 흐름](/blog/ai/architecture/context-manager-flow/) → [RAG와 맥락 설계](/blog/ai/architecture/rag-context-engineering/) → [LLM과 코드의 역할](/blog/ai/architecture/llm-code-responsibility/)
+1. [기존 RAG에서 Context Manager로](/blog/ai/architecture/from-rag-to-context-manager/) → [전체 흐름](/blog/ai/architecture/context-manager-flow/) → [RAG와 맥락 설계](/blog/ai/architecture/rag-context-engineering/) → [LLM과 코드의 역할](/blog/ai/architecture/llm-code-responsibility/)
 2. [시간과 충돌](/blog/ai/memory/temporal-memory/) → [원문과 출처](/blog/ai/memory/source-provenance/) → [원자적 기억](/blog/ai/memory/atomic-memory/) → [개체와 관계](/blog/ai/memory/entity-resolution/) → [구조화 검증](/blog/ai/memory/structured-output/)
 3. [하이브리드·그래프 검색](/blog/ai/retrieval/hybrid-graph/) → [적응형 검색과 맥락 예산](/blog/ai/retrieval/adaptive-retrieval/)
 4. [증분 수집](/blog/ai/pipeline/incremental-ingestion/) → [작업 큐와 이중 쓰기](/blog/ai/pipeline/queue-dual-write/) → [선점과 임대](/blog/ai/pipeline/job-claim-lease/) → [재시도와 부하 제어](/blog/ai/pipeline/retry-backpressure/)

@@ -4,11 +4,9 @@ description: "Regression, Hard·Soft Gate, Observability, Decision Trace, Feedba
 pubDate: 2026-12-07
 tags: ["ai","quality-gate","observability"]
 series: 'AI Context Manager'
-seriesOrder: 21
+seriesOrder: 22
 topic: 'ai/evaluation'
 ---
-
-> **상태:** memora에는 검색 벤치마크와 기록 대시보드가 있다. 아래 종합 게이트·trace·피드백 흐름은 확장 설계다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ Regression은 변경 뒤 기존에 되던 일이 깨지는 현상이다. Hard Ga
 
 검색 결과가 나빠졌을 때 추출·관계·검색·맥락 구성 중 어디가 원인인지 알아야 한다. 최종 답만 저장하면 같은 오류를 재현하기 어렵다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-trace에는 모델·프롬프트·정책 버전, source/memory ID, 검증 상태, 처리 시간, 승인자를 남기고 민감한 원문 전문이나 모델 내부 사고는 기본 기록에서 제외한다. 기존 Hit@k 회귀와 함께 권한 없는 반환·철회된 근거 재사용을 검사한다.
+“검토 중”을 “확정”으로 답한 경우 source/memory ID, 모델·프롬프트·정책 버전, 검증 상태와 처리 시간을 연결한다. 민감한 원문 전문과 모델 내부 사고는 기본 trace에 넣지 않는다. 이 기록·게이트는 설계 예시다.
 
 ## 선택 기준
 

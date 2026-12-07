@@ -4,11 +4,9 @@ description: "Cursor, 외부 ID, 해시, Checkpoint를 안전하게 쓰는 순�
 pubDate: 2026-12-07
 tags: ["ai","ingestion","checkpoint"]
 series: 'AI Context Manager'
-seriesOrder: 12
+seriesOrder: 13
 topic: 'ai/pipeline'
 ---
-
-> **상태:** 다중 소스 증분 수집은 memora 장기 설계다. 현재 Claude Code 훅의 동기 저장과 구분한다.
 
 ## 핵심 정의
 
@@ -25,9 +23,9 @@ API 페이지 조회 → (외부 ID, 버전, 해시) 확인
 
 페이지를 읽자마자 cursor를 전진시키고 저장이 실패하면 자료를 놓친다. 수정 시각만 믿으면 같은 시각의 여러 항목이나 늦게 도착한 변경을 빠뜨릴 수 있다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-ChatGPT·Claude 등은 현재 연결 확인 전의 입력 후보로만 본다. 커넥터마다 외부 ID, 수정/삭제 표현, 페이지 순서를 조사하고 원문·작업 등록이 끝난 뒤 checkpoint를 저장한다. 동일 ID의 새 버전은 재처리한다.
+외부 대화 기록의 세 번째 페이지를 읽은 뒤 저장이 실패했다고 가정하자. checkpoint를 아직 전진시키지 않았다면 재시작 때 그 페이지를 다시 읽을 수 있다. 외부 ID와 버전/해시로 중복을 걸러낸다.
 
 ## 선택 기준
 

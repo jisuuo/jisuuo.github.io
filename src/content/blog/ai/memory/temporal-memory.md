@@ -4,11 +4,9 @@ description: "기억의 유효 시점, 충돌 판단, 사람 검토 경로를 �
 pubDate: 2026-12-07
 tags: ["ai","memory","temporal"]
 series: 'AI Context Manager'
-seriesOrder: 5
+seriesOrder: 6
 topic: 'ai/memory'
 ---
-
-> **상태:** memora의 created_at·last_used_at은 현재 있다. 유효 기간과 충돌 검토는 설계 예시다.
 
 ## 핵심 정의
 
@@ -25,9 +23,9 @@ Temporal Memory는 사실이 **언제 유효했는지**와 시스템이 **언제
 
 새 기록이 과거 기록보다 무조건 옳지는 않다. 서로 다른 프로젝트의 결정일 수도 있고, 정정 전의 이야기를 묻는 질문일 수도 있다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-후보 기억에 observed_at, valid_from/to, recorded_at, 상태(proposed/active/disputed 등)를 둔다. 같은 주어·관계·범위·시점에서 값이 다르면 양쪽 원문을 보여 주고 승인·병존·기간 분리 중 고르게 한다. 현재 코드에는 이 상태 모델과 HITL 화면이 없다.
+12월 1일 “검토 중”, 5일 “채택”이라는 두 원문을 생각해 보자. 단순 충돌로 덮지 말고 주체·프로젝트·유효 시점을 확인해 기간을 분리하거나 사람 검토로 보낸다. 유효 기간과 HITL은 설계 예시다.
 
 ## 선택 기준
 

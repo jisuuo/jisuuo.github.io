@@ -4,11 +4,9 @@ description: "주장을 작게 나누고 중복·신뢰도를 다루는 기준�
 pubDate: 2026-12-07
 tags: ["ai","atomic-memory","consolidation"]
 series: 'AI Context Manager'
-seriesOrder: 7
+seriesOrder: 8
 topic: 'ai/memory'
 ---
-
-> **상태:** atomic memory와 consolidation은 설계 예시다. 현재 memora는 기록 본문 단위로 저장한다.
 
 ## 핵심 정의
 
@@ -26,9 +24,9 @@ Atomic Memory는 한 번에 검증하거나 철회할 수 있는 작은 주장�
 
 긴 요약 하나에 “선호”, “검토”, “결정”이 섞이면 일부만 고치기 어렵다. 중복 문장 두 개가 독립된 근거 두 개라고 착각하면 confidence도 부풀려진다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-주장 텍스트, 주체, 상태, 범위, 시간, 근거 ID를 나눈다. 현재의 content_hash 중복 방지는 동일 문자열만 처리하므로 의미상 중복이나 상충을 판정하지 못한다.
+“PostgreSQL 검토 중”과 “PostgreSQL 채택”은 상태가 다른 두 주장으로 저장하는 설계를 생각해 볼 수 있다. 같은 검토 문장이 여러 번 나와도 독립된 근거인지 확인하고, 출처를 합치되 주장을 무조건 확정하지 않는다.
 
 ## 선택 기준
 

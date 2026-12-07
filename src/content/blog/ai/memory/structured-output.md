@@ -4,11 +4,9 @@ description: "Schema Validation, 근거 검사, LLM-as-Judge, Model Routing의 �
 pubDate: 2026-12-07
 tags: ["ai","structured-output","model-routing"]
 series: 'AI Context Manager'
-seriesOrder: 9
+seriesOrder: 10
 topic: 'ai/memory'
 ---
-
-> **상태:** 아래 추출·라우팅·판정 체인은 memora의 확장 설계다.
 
 ## 핵심 정의
 
@@ -23,9 +21,9 @@ Structured Output은 모델 출력을 일정한 필드로 받는 방식이다. S
 
 유효한 JSON도 틀린 사실을 담을 수 있다. 판정 모델 역시 같은 오류를 반복할 수 있어, “judge 통과”만으로 확정해서는 안 된다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-“검토 중” 문장에서 status=confirmed가 나왔다면 스키마는 통과해도 근거 검사에서 보류한다. 후보에는 모델·프롬프트·스키마 버전을 남긴다. 현재 memora는 이런 추출 파이프라인을 운영하지 않는다.
+“검토 중” 문장에서 status=confirmed가 나왔다면 JSON 형식은 맞더라도 근거 검사를 통과하지 못한다. 모델·프롬프트·스키마 버전과 보류 이유를 남기는 추출 체인을 설계할 수 있다.
 
 ## 선택 기준
 

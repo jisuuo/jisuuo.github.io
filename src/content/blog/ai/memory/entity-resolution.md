@@ -4,11 +4,9 @@ description: "Entity Resolution, Ontology, 관계 추출, 정규화와 alias 후
 pubDate: 2026-12-07
 tags: ["ai","entity-resolution","ontology"]
 series: 'AI Context Manager'
-seriesOrder: 8
+seriesOrder: 9
 topic: 'ai/memory'
 ---
-
-> **상태:** memora에는 태그 사전과 유사도 그래프가 있다. 아래의 개체·관계 그래프는 별도 설계다.
 
 ## 핵심 정의
 
@@ -24,9 +22,9 @@ topic: 'ai/memory'
 
 표기가 달라 같은 개체를 놓칠 수 있지만, 이름이 같아도 다른 프로젝트나 사람일 수 있다. 유사도만으로 자동 병합하면 잘못된 관계가 검색 전체로 번진다.
 
-## memora에 적용해 보기
+## 적용 예시
 
-기존 rag_tag의 alias는 태그 표현을 정리한다. 이를 온톨로지의 개체 병합으로 간주하지 않는다. 새 경로에서는 표기 정규화와 명시적 별칭을 구분하고, 의미가 애매한 후보는 보류한다. 관계에는 원문 ID와 유효 기간을 붙인다.
+“Postgres”와 “PostgreSQL”은 별칭 후보지만, 같은 이름의 두 프로젝트는 별개 개체일 수 있다. 후보에 유형·프로젝트 범위·원문 ID를 붙이고 애매한 병합은 보류한다. 태그 alias와 개체 병합은 서로 다른 작업이다.
 
 ## 선택 기준
 
