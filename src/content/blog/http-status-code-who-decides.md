@@ -2,8 +2,8 @@
 title: 'HTTP 상태 코드는 누가 결정할까? — RFC와 Spring 예외 처리'
 description: '존재하지 않는 사용자를 조회했는데 왜 404가 아닌 500이 올까. RFC 9110이 정의하는 것과 Spring이 예외를 HTTP 응답으로 바꾸는 과정을 구분해 봤다.'
 pubDate: 2026-11-04
-tags: ['network', 'http', 'spring', 'rfc']
-topic: 'cs/network'
+tags: ['http', 'spring', 'rfc']
+topic: 'engineering/backend-api'
 ---
 
 ## 궁금했던 점
