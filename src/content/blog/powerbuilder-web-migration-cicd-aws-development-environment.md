@@ -554,6 +554,35 @@ Nginx :80
        개발 Oracle DB
 ```
 
+### 요청 시퀀스 다이어그램
+
+화면 요청과 API 요청을 시간 순서로 펼치면 다음과 같다.
+
+```mermaid
+sequenceDiagram
+    participant B as 브라우저
+    participant DNS as DNS Resolver
+    participant ALB as ALB
+    participant N as Nginx
+    participant API as NestJS
+    participant DB as Oracle DB
+    B->>DNS: 개발 도메인 조회
+    Note right of DNS: Route 53 A Alias 확인
+    DNS-->>B: ALB 주소 반환
+    B->>ALB: HTTPS GET /
+    ALB->>N: HTTP GET / (EC2 :3011)
+    N-->>ALB: React 정적 파일
+    ALB-->>B: 화면 응답
+    B->>ALB: HTTPS /graphql 요청
+    ALB->>N: HTTP /graphql (EC2 :3011)
+    N->>API: /graphql 전달 (:3000)
+    API->>DB: 데이터 조회
+    DB-->>API: 조회 결과
+    API-->>N: API 응답
+    N-->>ALB: API 응답
+    ALB-->>B: HTTPS 응답
+```
+
 DNS 조회와 실제 HTTP 요청은 별개의 과정이다.
 
 또한 브라우저와 ALB 사이, ALB와 Nginx 사이의 TCP 연결도 각각 별개의 연결이다.
